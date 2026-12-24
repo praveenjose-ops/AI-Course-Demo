@@ -2,7 +2,7 @@
 
 A small classroom demo of a customer-support website. It uses React and Vite.
 
-All names, orders, and answers on the page are fictional demo data. The chat does not call a live AI model, and the project does not use login or a database.
+All names, orders, and answers on the page are fictional demo data. The sample questions are read from the classroom Supabase table. The chat does not call a live AI model, and the project does not use login.
 
 ## Run the site
 
@@ -14,8 +14,12 @@ npm run dev
 
 Then open the local address shown in the terminal, usually `http://localhost:5173`.
 
+Copy `.env.example` to `.env.local` and add the project URL and publishable key if those values are missing.
+
 ## What to try
 
-- Read the three sample FAQ cards.
-- Click a card to send that question into the chat.
+- Browse the help topics, such as orders, returns, and payments.
+- Search for a sample question.
+- Click a question card to send it into the chat.
 - Type a message such as “Where is my order?” and press Send.
+- Select the **Praveen** button in the top right corner for a Christmas and New Year greeting with confetti.
