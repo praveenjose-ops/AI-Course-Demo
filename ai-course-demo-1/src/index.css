@@ -12,11 +12,12 @@
   --yellow-dark: #f7ca00;
   --link: #007185;
   --shadow: 0 2px 5px rgba(15, 17, 17, 0.12);
-  --sans: "Segoe UI", Arial, system-ui, sans-serif;
+  --sans: Arial, sans-serif;
 }
 
 * {
   box-sizing: border-box;
+  font-family: Arial, sans-serif;
 }
 
 html,
@@ -27,14 +28,16 @@ body,
 }
 
 body {
-  font-family: var(--sans);
+  font-family: Arial, sans-serif;
   color: var(--ink);
   background: var(--paper);
 }
 
 button,
-input {
-  font: inherit;
+input,
+textarea,
+select {
+  font-family: Arial, sans-serif;
 }
 
 .sr-only {
