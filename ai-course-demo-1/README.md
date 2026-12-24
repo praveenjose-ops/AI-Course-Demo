@@ -14,7 +14,7 @@ npm run dev
 
 Then open the local address shown in the terminal, usually `http://localhost:5173`.
 
-Copy `.env.example` to `.env.local` and add the project URL and publishable key if those values are missing.
+Copy `.env.example` to `.env.local` and add the project URL and publishable key if those values are missing. On Vercel, the site can also use the public `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` values.
 
 ## What to try
 
