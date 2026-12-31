@@ -10,6 +10,10 @@ export const models = () => ({
   image: process.env.GEMINI_IMAGE_MODEL || 'gemini-nano-banana-3',
 });
 
+// Used in order when a model is overloaded or unavailable.
+const textModels = () => [...new Set([models().text, 'gemini-3.5-flash-lite', 'gemini-3.6-flash'])];
+const busy = (e) => e instanceof AiError && (e.upstream === 503 || e.upstream === 404 || e.upstream === 429);
+
 export const hasKey = () => Boolean((process.env.GEMINI_API_KEY || '').trim());
 
 export class AiError extends Error {
@@ -55,7 +59,7 @@ async function send(url, body, timeoutMs) {
 
 async function interact(body, timeoutMs = 90000) {
   let res = await send(ENDPOINT, { store: false, ...body }, timeoutMs);
-  for (let attempt = 0; !res.ok && res.status >= 500 && attempt < 2; attempt++) {
+  for (let attempt = 0; !res.ok && res.status >= 500 && res.status !== 503 && attempt < 2; attempt++) {
     await new Promise((r) => setTimeout(r, (process.env.NODE_ENV === 'test' ? 1 : 1500) * (attempt + 1)));
     res = await send(ENDPOINT, { store: false, ...body }, timeoutMs);
   }
@@ -93,6 +97,19 @@ async function generateContent(model, input, { system, schema, tools } = {}) {
 
 const retryable = (e) => e instanceof AiError && e.upstream !== 401 && e.upstream !== 403 && e.status !== 429 && e.status !== 504;
 
+// Runs a text request, moving to the next model when one is overloaded, missing or out of quota.
+async function withTextModels(run) {
+  const list = textModels();
+  for (let i = 0; i < list.length; i++) {
+    try {
+      return await run(list[i]);
+    } catch (e) {
+      if (!busy(e) || i === list.length - 1) throw e;
+      console.error(`${list[i]} is unavailable (${e.detail || e.message}); trying ${list[i + 1]}.`);
+    }
+  }
+}
+
 const blocks = (r) => (r?.steps || []).filter((s) => s.type === 'model_output').flatMap((s) => s.content || []);
 export const outputText = (r) => blocks(r).filter((b) => b.type === 'text').map((b) => b.text || '').join('');
 const outputMedia = (r, type) => blocks(r).filter((b) => b.type === type && b.data).pop();
@@ -119,13 +136,14 @@ async function research({ topic, url, lang }) {
   if (url) tools.unshift({ type: 'url_context' });
   const subject = url ? `the page at ${url}${topic ? ` (focus: ${topic})` : ''}` : topic;
   const prompt = `Research this subject for a short educational video: ${subject}\nList 6 specific, verifiable facts, one per line, in ${langName(lang)}. Prefer authoritative sources. No introduction.`;
-  let r;
-  try {
-    r = await interact({ model: models().text, input: prompt, tools });
-  } catch (e) {
-    if (!retryable(e)) throw e;
-    r = await generateContent(models().text, prompt, { tools: [{ googleSearch: {} }, ...(url ? [{ urlContext: {} }] : [])] });
-  }
+  const r = await withTextModels(async (model) => {
+    try {
+      return await interact({ model, input: prompt, tools });
+    } catch (e) {
+      if (!retryable(e) || busy(e)) throw e;
+      return generateContent(model, prompt, { tools: [{ googleSearch: {} }, ...(url ? [{ urlContext: {} }] : [])] });
+    }
+  });
   if (url) {
     const results = (r.steps || []).filter((s) => s.type === 'url_context_result').flatMap((s) => [].concat(s.result || []));
     if (results.length && results.every((x) => /error|fail|unsafe|paywall/i.test(String(x.status || '')))) {
@@ -209,19 +227,20 @@ export async function generateScript({ category, topic, url, notes, angle, lang,
     .filter(Boolean)
     .join('\n\n');
 
-  let r;
-  try {
-    r = await interact({
-      model: models().text,
-      system_instruction: SYSTEM,
-      input: brief,
-      response_format: { type: 'text', mime_type: 'application/json', schema: SCHEMA },
-    });
-  } catch (e) {
-    if (!retryable(e)) throw e;
-    console.error(`Script generation via interactions failed (${e.detail || e.message}); trying generateContent.`);
-    r = await generateContent(models().text, brief, { system: SYSTEM, schema: SCHEMA });
-  }
+  const r = await withTextModels(async (model) => {
+    try {
+      return await interact({
+        model,
+        system_instruction: SYSTEM,
+        input: brief,
+        response_format: { type: 'text', mime_type: 'application/json', schema: SCHEMA },
+      });
+    } catch (e) {
+      if (!retryable(e) || busy(e)) throw e;
+      console.error(`Script generation via interactions failed (${e.detail || e.message}); trying generateContent.`);
+      return generateContent(model, brief, { system: SYSTEM, schema: SCHEMA });
+    }
+  });
   let data;
   try {
     data = JSON.parse(outputText(r).replace(/^```(?:json)?|```$/g, '').trim());

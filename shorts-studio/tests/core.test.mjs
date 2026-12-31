@@ -104,3 +104,17 @@ test('script generation falls back to generateContent and reports Google errors'
   t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify([{ error: { status: 'PERMISSION_DENIED', message: 'Requests to this API are blocked.' } }]), { status: 403 }));
   await assert.rejects(generateScript({ category: 'science', topic: 'y', lang: 'en', length: 30 }), /Requests to this API are blocked/);
 });
+
+test('an overloaded model falls back to the next text model', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const tried = [];
+  t.mock.method(globalThis, 'fetch', async (_u, o) => {
+    const b = JSON.parse(o.body);
+    tried.push(b.model);
+    if (b.model === 'gemini-3.8-flash') return new Response(JSON.stringify({ error: { status: 'UNAVAILABLE', message: 'high demand' } }), { status: 503 });
+    return reply([{ type: 'text', text: JSON.stringify({ refusal: '', title: 'T', description: 'D', tags: [], scenes: [{ kind: 'hook', narration: 'Hello there' }] }) }]);
+  });
+  const s = await generateScript({ category: 'science', ownScript: 'Hello there.', lang: 'en', length: 30 });
+  assert.equal(s.title, 'T');
+  assert.deepEqual(tried, ['gemini-3.8-flash', 'gemini-3.5-flash-lite']);
+});
