@@ -1,0 +1,248 @@
+// Ready-made scripts, used when no AI key is configured.
+
+const s = (kind, icon, headline, narration, extra = {}) => ({ kind, icon, headline, narration, ...extra });
+const q = (icon, headline, narration, options, answer, reveal) => ({ kind: 'quiz', icon, headline, narration, options, answer, reveal });
+const wiki = (title, page) => ({ title, url: `https://en.wikipedia.org/wiki/${page}` });
+
+export const SAMPLES = [
+  {
+    id: 'amul',
+    category: 'business',
+    topic: 'How Amul began as a farmers’ cooperative',
+    sources: [wiki('Amul (Wikipedia)', 'Amul'), wiki('Tribhuvandas Patel (Wikipedia)', 'Tribhuvandas_Patel')],
+    en: {
+      title: 'How farmers built Amul together',
+      description: 'The story of the dairy cooperative in Anand, Gujarat, and the lesson behind it.',
+      tags: ['Amul', 'BusinessStory', 'Cooperative'],
+      scenes: [
+        s('hook', 'droplet', 'Who owns Amul?', 'One of India’s best-known dairy brands is owned by farmers. Here is how that happened.'),
+        s('stat', 'users', 'Farmers unite', 'In 1946, milk farmers in Kaira, Gujarat, were tired of low prices. They formed their own cooperative.', { big: '1946' }),
+        s('list', 'target', 'The people behind it', 'Tribhuvandas Patel led the movement, and Verghese Kurien later helped it grow.', { items: ['Tribhuvandas Patel', 'Verghese Kurien'] }),
+        s('stat', 'store', 'A name is born', 'The brand name Amul arrived in 1955, and the cooperative model spread across India.', { big: '1955' }),
+        s('takeaway', 'bulb', 'Stronger together', 'The lesson? When small producers join forces, they gain the power to set fair terms.'),
+      ],
+    },
+    hi: {
+      title: 'किसानों ने मिलकर कैसे बनाया अमूल',
+      description: 'गुजरात के आणंद की डेयरी सहकारी संस्था की कहानी और उससे मिलने वाली सीख।',
+      tags: ['Amul', 'BusinessStory', 'Hindi'],
+      scenes: [
+        s('hook', 'droplet', 'अमूल का मालिक कौन?', 'भारत के सबसे मशहूर डेयरी ब्रांडों में से एक के मालिक किसान हैं। जानिए यह कैसे हुआ।'),
+        s('stat', 'users', 'किसान एक हुए', '1946 में गुजरात के कैरा के किसान दूध के कम दाम से परेशान थे। उन्होंने अपनी सहकारी संस्था बनाई।', { big: '1946' }),
+        s('list', 'target', 'इसके पीछे के लोग', 'त्रिभुवनदास पटेल ने इस आंदोलन की अगुवाई की, और बाद में वर्गीज़ कुरियन ने इसे आगे बढ़ाया।', { items: ['त्रिभुवनदास पटेल', 'वर्गीज़ कुरियन'] }),
+        s('stat', 'store', 'नाम पड़ा अमूल', '1955 में अमूल नाम आया, और सहकारिता का यह मॉडल पूरे भारत में फैल गया।', { big: '1955' }),
+        s('takeaway', 'bulb', 'एकता में ताकत', 'सीख यह है कि छोटे उत्पादक जब साथ आते हैं, तो उन्हें सही दाम पाने की ताकत मिलती है।'),
+      ],
+    },
+  },
+  {
+    id: 'nintendo',
+    category: 'business',
+    topic: 'How Nintendo started with playing cards',
+    sources: [wiki('Nintendo (Wikipedia)', 'Nintendo')],
+    en: {
+      title: 'Nintendo began with playing cards',
+      description: 'From handmade cards in Kyoto to video games around the world.',
+      tags: ['Nintendo', 'BusinessStory', 'Gaming'],
+      scenes: [
+        s('hook', 'help', 'Older than you think', 'Nintendo was making games long before video games existed.'),
+        s('stat', 'store', 'Kyoto, Japan', 'In 1889, Fusajiro Yamauchi started a small business in Kyoto selling handmade playing cards.', { big: '1889' }),
+        s('list', 'repeat', 'Trying new things', 'Over the decades, the company experimented with toys and then electronic games.', { items: ['Playing cards', 'Toys', 'Electronic games'] }),
+        s('stat', 'trophy', 'A worldwide hit', 'In 1981, Donkey Kong became a hit, and Mario’s journey began.', { big: '1981' }),
+        s('takeaway', 'bulb', 'Keep the purpose', 'The lesson? Keep your purpose, which was fun, and be willing to change the product.'),
+      ],
+    },
+    hi: {
+      title: 'ताश के पत्तों से शुरू हुई निंटेंडो',
+      description: 'क्योटो के हाथ से बने पत्तों से लेकर दुनिया भर के वीडियो गेम तक का सफ़र।',
+      tags: ['Nintendo', 'BusinessStory', 'Hindi'],
+      scenes: [
+        s('hook', 'help', 'सोच से भी पुरानी', 'निंटेंडो वीडियो गेम आने से बहुत पहले से गेम बना रही थी।'),
+        s('stat', 'store', 'क्योटो, जापान', '1889 में फुसाजिरो यामाउची ने क्योटो में हाथ से बने ताश के पत्ते बेचने का छोटा कारोबार शुरू किया।', { big: '1889' }),
+        s('list', 'repeat', 'नए प्रयोग', 'आगे के दशकों में कंपनी ने खिलौने और फिर इलेक्ट्रॉनिक गेम बनाकर देखे।', { items: ['ताश के पत्ते', 'खिलौने', 'इलेक्ट्रॉनिक गेम'] }),
+        s('stat', 'trophy', 'दुनिया भर में धूम', '1981 में डोंकी कोंग हिट हुआ, और मारियो का सफ़र शुरू हुआ।', { big: '1981' }),
+        s('takeaway', 'bulb', 'मकसद वही रखें', 'सीख यह है कि मकसद वही रखिए, यानी मनोरंजन, पर प्रोडक्ट बदलने के लिए तैयार रहिए।'),
+      ],
+    },
+  },
+  {
+    id: 'sky',
+    category: 'science',
+    topic: 'Why is the sky blue?',
+    sources: [{ title: 'NASA Space Place', url: 'https://spaceplace.nasa.gov/blue-sky/en/' }, wiki('Rayleigh scattering (Wikipedia)', 'Rayleigh_scattering')],
+    en: {
+      title: 'Why is the sky blue?',
+      description: 'The simple science of scattered sunlight.',
+      tags: ['Science', 'Physics', 'LearnOnShorts'],
+      scenes: [
+        s('hook', 'cloud', 'Why blue?', 'Sunlight looks white. So why is the sky blue?'),
+        s('list', 'sun', 'Hidden colours', 'White sunlight is actually a mix of every colour in the rainbow.', { items: ['Red: long waves', 'Green: medium waves', 'Blue: short waves'] }),
+        s('list', 'atom', 'Air scatters light', 'Tiny gas molecules in the air scatter short blue waves much more than long red ones.', { items: ['Red light passes through', 'Blue light scatters'] }),
+        s('hook', 'eye', 'Blue from everywhere', 'That scattered blue light reaches your eyes from every part of the sky.'),
+        s('takeaway', 'bulb', 'Rayleigh scattering', 'This is called Rayleigh scattering. At sunset, light travels further, so mostly red and orange remain.'),
+      ],
+    },
+    hi: {
+      title: 'आसमान नीला क्यों है?',
+      description: 'बिखरती धूप का आसान विज्ञान।',
+      tags: ['Science', 'Physics', 'Hindi'],
+      scenes: [
+        s('hook', 'cloud', 'नीला ही क्यों?', 'सूरज की रोशनी सफ़ेद दिखती है। तो फिर आसमान नीला क्यों है?'),
+        s('list', 'sun', 'छिपे हुए रंग', 'सफ़ेद धूप असल में इंद्रधनुष के सभी रंगों का मेल है।', { items: ['लाल: लंबी तरंगें', 'हरा: मध्यम तरंगें', 'नीला: छोटी तरंगें'] }),
+        s('list', 'atom', 'हवा रोशनी बिखेरती है', 'हवा के छोटे अणु छोटी नीली तरंगों को लंबी लाल तरंगों से कहीं ज़्यादा बिखेरते हैं।', { items: ['लाल रोशनी आगे निकलती है', 'नीली रोशनी बिखरती है'] }),
+        s('hook', 'eye', 'हर तरफ़ से नीला', 'यही बिखरी हुई नीली रोशनी आसमान के हर हिस्से से आपकी आँखों तक पहुँचती है।'),
+        s('takeaway', 'bulb', 'रेले प्रकीर्णन', 'इसे रेले प्रकीर्णन कहते हैं। शाम को रोशनी लंबा रास्ता तय करती है, इसलिए ज़्यादातर लाल और नारंगी रंग बचते हैं।'),
+      ],
+    },
+  },
+  {
+    id: 'india-quiz',
+    category: 'quiz',
+    topic: 'Three questions on Indian geography',
+    sources: [wiki('Geography of India (Wikipedia)', 'Geography_of_India'), wiki('Tropic of Cancer (Wikipedia)', 'Tropic_of_Cancer')],
+    en: {
+      title: 'Can you score 3 out of 3 on Indian geography?',
+      description: 'A quick geography quiz. Share your score in the comments.',
+      tags: ['Quiz', 'GK', 'Geography'],
+      scenes: [
+        s('hook', 'map', 'India quiz', 'Three quick questions on Indian geography. Keep score!'),
+        q('map', 'Largest state?', 'Which Indian state is the largest by area?', ['Madhya Pradesh', 'Rajasthan', 'Maharashtra'], 1, 'Rajasthan. Much of the Thar Desert lies there.'),
+        q('mountain', 'Highest peak?', 'Which is the highest mountain peak in India?', ['Nanda Devi', 'Anamudi', 'Kangchenjunga'], 2, 'Kangchenjunga, on the border of Sikkim and Nepal.'),
+        q('globe', 'Tropic of Cancer', 'How many Indian states does the Tropic of Cancer pass through?', ['Eight', 'Five', 'Ten'], 0, 'Eight states, from Gujarat to Mizoram.'),
+        s('takeaway', 'trophy', 'What’s your score?', 'How many did you get right? Tell us in the comments.'),
+      ],
+    },
+    hi: {
+      title: 'भारत के भूगोल पर 3 में से कितने सही?',
+      description: 'भूगोल की एक छोटी क्विज़। अपना स्कोर कमेंट में बताइए।',
+      tags: ['Quiz', 'GK', 'Hindi'],
+      scenes: [
+        s('hook', 'map', 'भारत क्विज़', 'भारत के भूगोल पर तीन छोटे सवाल। अपना स्कोर गिनते रहिए!'),
+        q('map', 'सबसे बड़ा राज्य?', 'क्षेत्रफल में भारत का सबसे बड़ा राज्य कौन सा है?', ['मध्य प्रदेश', 'राजस्थान', 'महाराष्ट्र'], 1, 'राजस्थान। थार रेगिस्तान का बड़ा हिस्सा यहीं है।'),
+        q('mountain', 'सबसे ऊँची चोटी?', 'भारत की सबसे ऊँची पर्वत चोटी कौन सी है?', ['नंदा देवी', 'अनामुडी', 'कंचनजंगा'], 2, 'कंचनजंगा, जो सिक्किम और नेपाल की सीमा पर है।'),
+        q('globe', 'कर्क रेखा', 'कर्क रेखा भारत के कितने राज्यों से गुज़रती है?', ['आठ', 'पाँच', 'दस'], 0, 'आठ राज्यों से, गुजरात से मिज़ोरम तक।'),
+        s('takeaway', 'trophy', 'आपका स्कोर?', 'आपके कितने जवाब सही हुए? कमेंट में बताइए।'),
+      ],
+    },
+  },
+  {
+    id: 'doubt',
+    category: 'language',
+    topic: 'Stop saying "I am having a doubt"',
+    sources: [{ title: 'Cambridge Dictionary: doubt', url: 'https://dictionary.cambridge.org/dictionary/english/doubt' }],
+    en: {
+      title: 'A better way to say "I am having a doubt"',
+      description: 'Fix one common spoken English mistake in 30 seconds.',
+      tags: ['SpokenEnglish', 'EnglishTips', 'LearnEnglish'],
+      scenes: [
+        s('hook', 'chat', 'Say it naturally', 'Do you say, "I am having a doubt"? Let’s fix that.'),
+        s('compare', 'languages', 'Mistake and fix', 'For possession, use "have", not "am having". So say, "I have a doubt."', { items: ['I am having a doubt', 'I have a doubt'] }),
+        s('hook', 'help', 'What "doubt" means', 'In many countries, a doubt means you are unsure whether something is true.'),
+        s('list', 'check', 'In class, try these', 'When you want to ask something, these sound more natural.', { items: ['I have a question.', 'Could you explain that again?', 'Can I ask something?'] }),
+        s('takeaway', 'bulb', 'Remember', 'Next time in class, just say, "I have a question."'),
+      ],
+    },
+    hi: {
+      title: '"I am having a doubt" कहना छोड़िए',
+      description: 'स्पोकन इंग्लिश की एक आम गलती 30 सेकंड में सुधारिए।',
+      tags: ['SpokenEnglish', 'EnglishTips', 'Hindi'],
+      scenes: [
+        s('hook', 'chat', 'सही तरीके से बोलें', 'क्या आप भी कहते हैं, "I am having a doubt"? आइए इसे ठीक करें।'),
+        s('compare', 'languages', 'गलत और सही', 'यहाँ "am having" नहीं, "have" आता है। इसलिए कहिए, "I have a doubt."', { items: ['I am having a doubt', 'I have a doubt'] }),
+        s('hook', 'help', '"Doubt" का मतलब', 'कई देशों में doubt का मतलब होता है कि आपको किसी बात के सच होने पर शक है।'),
+        s('list', 'check', 'क्लास में ऐसे कहें', 'जब कुछ पूछना हो, तो ये वाक्य ज़्यादा स्वाभाविक लगते हैं।', { items: ['I have a question.', 'Could you explain that again?', 'Can I ask something?'] }),
+        s('takeaway', 'bulb', 'याद रखिए', 'अगली बार क्लास में बस कहिए, "I have a question."'),
+      ],
+    },
+  },
+  {
+    id: 'times11',
+    category: 'exam',
+    topic: 'Quick trick to multiply by 11',
+    sources: [wiki('Mental calculation (Wikipedia)', 'Mental_calculation')],
+    en: {
+      title: 'Multiply by 11 in your head',
+      description: 'A fast mental maths trick for two-digit numbers.',
+      tags: ['MathsTricks', 'ExamPrep', 'MentalMaths'],
+      scenes: [
+        s('hook', 'calculator', 'Multiply by 11 fast', 'Want to multiply any two-digit number by eleven in seconds?'),
+        s('formula', 'zap', 'Split and add', 'Take 23. Split the digits, add them, and put the sum in the middle. That gives 253.', { big: '23 × 11 = 253', items: ['2 _ 3', '2 + 3 = 5'] }),
+        s('formula', 'target', 'Try another', 'Now 52. Five plus two is seven, so the answer is 572.', { big: '52 × 11 = 572', items: ['5 _ 2', '5 + 2 = 7'] }),
+        s('formula', 'brain', 'When the sum is 10+', 'For 85, eight plus five is thirteen. Keep the three and carry one. The answer is 935.', { big: '85 × 11 = 935', items: ['8 + 5 = 13', '8 + 1 = 9'] }),
+        s('takeaway', 'bulb', 'Your turn', 'Now try 34 times 11. Write your answer in the comments.'),
+      ],
+    },
+    hi: {
+      title: '11 से गुणा करें, मन ही मन',
+      description: 'दो अंकों की संख्याओं के लिए तेज़ गणित की ट्रिक।',
+      tags: ['MathsTricks', 'ExamPrep', 'Hindi'],
+      scenes: [
+        s('hook', 'calculator', '11 से तेज़ गुणा', 'क्या आप किसी भी दो अंकों की संख्या को 11 से कुछ ही सेकंड में गुणा करना चाहते हैं?'),
+        s('formula', 'zap', 'अलग करें और जोड़ें', '23 लीजिए। अंकों को अलग कीजिए, उन्हें जोड़िए और जोड़ को बीच में रखिए। उत्तर है 253।', { big: '23 × 11 = 253', items: ['2 _ 3', '2 + 3 = 5'] }),
+        s('formula', 'target', 'एक और उदाहरण', 'अब 52। पाँच और दो सात, तो उत्तर हुआ 572।', { big: '52 × 11 = 572', items: ['5 _ 2', '5 + 2 = 7'] }),
+        s('formula', 'brain', 'जोड़ 10 या ज़्यादा हो तो', '85 में आठ और पाँच तेरह होते हैं। तीन रखिए और एक हासिल जोड़िए। उत्तर है 935।', { big: '85 × 11 = 935', items: ['8 + 5 = 13', '8 + 1 = 9'] }),
+        s('takeaway', 'bulb', 'अब आपकी बारी', 'अब 34 गुणा 11 करके देखिए। अपना उत्तर कमेंट में लिखिए।'),
+      ],
+    },
+  },
+  {
+    id: 'upi',
+    category: 'tech',
+    topic: 'Do you need a UPI PIN to receive money?',
+    sources: [{ title: 'RBI Kehta Hai', url: 'https://rbikehtahai.rbi.org.in/' }, { title: 'National Cyber Crime Reporting Portal', url: 'https://cybercrime.gov.in/' }],
+    en: {
+      title: 'You never need a UPI PIN to receive money',
+      description: 'One rule that protects you from a common UPI scam.',
+      tags: ['UPI', 'CyberSafety', 'TechTips'],
+      scenes: [
+        s('hook', 'smartphone', 'PIN to get paid?', 'Someone says, "Enter your UPI PIN to receive the money." Stop right there.'),
+        s('compare', 'lock', 'One simple rule', 'You enter your PIN only to send money. Receiving money never needs it.', { items: ['PIN to receive: scam', 'PIN to send: normal'] }),
+        s('list', 'shield', 'Watch for these', 'Be careful with unknown payment requests, QR codes sent to you, and anyone rushing you.', { items: ['Unknown payment requests', 'QR codes to "receive"', 'Pressure to act fast'] }),
+        s('stat', 'zap', 'Report fraud fast', 'If money is taken, call your bank and the cyber fraud helpline, 1930, immediately.', { big: '1930' }),
+        s('takeaway', 'check', 'Share this', 'Share this with your family today. It could save their money.'),
+      ],
+    },
+    hi: {
+      title: 'पैसे पाने के लिए UPI पिन नहीं लगता',
+      description: 'एक नियम जो आपको आम UPI धोखाधड़ी से बचाता है।',
+      tags: ['UPI', 'CyberSafety', 'Hindi'],
+      scenes: [
+        s('hook', 'smartphone', 'पैसे लेने के लिए पिन?', 'कोई कहे, "पैसे पाने के लिए अपना UPI पिन डालिए।" तो वहीं रुक जाइए।'),
+        s('compare', 'lock', 'एक आसान नियम', 'पिन सिर्फ़ पैसे भेजने के लिए डाला जाता है। पैसे पाने के लिए इसकी कभी ज़रूरत नहीं होती।', { items: ['पाने के लिए पिन: धोखा', 'भेजने के लिए पिन: सामान्य'] }),
+        s('list', 'shield', 'इनसे सावधान', 'अनजान पेमेंट रिक्वेस्ट, भेजे गए QR कोड और जल्दबाज़ी कराने वालों से सावधान रहिए।', { items: ['अनजान पेमेंट रिक्वेस्ट', '"पाने" के लिए QR कोड', 'जल्दी करने का दबाव'] }),
+        s('stat', 'zap', 'तुरंत शिकायत करें', 'पैसे कट जाएँ तो तुरंत अपने बैंक और साइबर फ्रॉड हेल्पलाइन 1930 पर कॉल कीजिए।', { big: '1930' }),
+        s('takeaway', 'check', 'इसे शेयर करें', 'आज ही इसे अपने परिवार के साथ शेयर कीजिए। इससे उनके पैसे बच सकते हैं।'),
+      ],
+    },
+  },
+  {
+    id: 'two-minute',
+    category: 'books',
+    topic: 'The two-minute rule from Atomic Habits',
+    sources: [{ title: 'James Clear: How to stop procrastinating', url: 'https://jamesclear.com/how-to-stop-procrastinating' }],
+    en: {
+      title: 'The two-minute rule from Atomic Habits',
+      description: 'One idea from James Clear’s Atomic Habits, and how to use it while studying.',
+      tags: ['AtomicHabits', 'BookLessons', 'StudyTips'],
+      scenes: [
+        s('hook', 'book', 'Can’t start studying?', 'Struggling to start studying? Try one idea from Atomic Habits by James Clear.'),
+        s('stat', 'clock', 'The two-minute rule', 'Shrink any new habit until starting it takes two minutes or less.', { big: '2 min' }),
+        s('compare', 'target', 'Make it tiny', 'Instead of "finish the chapter", aim to "open the book and read one page".', { items: ['Finish the chapter', 'Read one page'] }),
+        s('list', 'repeat', 'Why it works', 'A tiny start removes the excuse to delay, and showing up daily builds the habit.', { items: ['Less resistance', 'Daily repetition', 'Easy momentum'] }),
+        s('takeaway', 'bulb', 'Start small today', 'Pick one habit tonight and find its two-minute version.'),
+      ],
+    },
+    hi: {
+      title: 'एटॉमिक हैबिट्स का दो मिनट वाला नियम',
+      description: 'जेम्स क्लियर की किताब एटॉमिक हैबिट्स का एक विचार, और पढ़ाई में इसका इस्तेमाल।',
+      tags: ['AtomicHabits', 'BookLessons', 'Hindi'],
+      scenes: [
+        s('hook', 'book', 'पढ़ाई शुरू नहीं होती?', 'पढ़ाई शुरू करने में दिक्कत होती है? जेम्स क्लियर की किताब एटॉमिक हैबिट्स का एक तरीका आज़माइए।'),
+        s('stat', 'clock', 'दो मिनट का नियम', 'किसी भी नई आदत को इतना छोटा कर दीजिए कि उसे शुरू करने में दो मिनट या उससे कम लगें।', { big: '2 मिनट' }),
+        s('compare', 'target', 'छोटा लक्ष्य रखें', '"पूरा अध्याय खत्म करना" की जगह सोचिए, "किताब खोलकर एक पन्ना पढ़ना है"।', { items: ['पूरा अध्याय खत्म करना', 'एक पन्ना पढ़ना'] }),
+        s('list', 'repeat', 'यह काम क्यों करता है', 'छोटी शुरुआत से टालने का बहाना खत्म होता है, और रोज़ दोहराने से आदत बनती है।', { items: ['कम झिझक', 'रोज़ दोहराव', 'आसान रफ़्तार'] }),
+        s('takeaway', 'bulb', 'आज छोटी शुरुआत करें', 'आज रात एक आदत चुनिए और उसका दो मिनट वाला रूप ढूँढिए।'),
+      ],
+    },
+  },
+];
