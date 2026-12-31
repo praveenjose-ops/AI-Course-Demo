@@ -87,3 +87,20 @@ test('gemini client researches, writes and falls back', async (t) => {
   assert.equal((await generateVoice('hi', 'nope')).toString('ascii', 0, 4), 'RIFF');
   assert.equal((await generateImage('sky')).type, 'image/jpeg');
 });
+
+test('script generation falls back to generateContent and reports Google errors', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const urls = [];
+  t.mock.method(globalThis, 'fetch', async (u, o) => {
+    urls.push(String(u));
+    if (String(u).includes('/interactions')) return new Response(JSON.stringify([{ error: { code: 500, status: 'INTERNAL', message: 'Internal error' } }]), { status: 500 });
+    const b = JSON.parse(o.body);
+    assert.equal(b.generationConfig.responseMimeType, 'application/json');
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ refusal: '', title: 'T', description: 'D', tags: [], scenes: [{ kind: 'hook', narration: 'Hello there' }] }) }] } }] }));
+  });
+  const s = await generateScript({ category: 'science', ownScript: 'Hello there. This is my script.', lang: 'en', length: 30 });
+  assert.equal(s.scenes.length, 1);
+  assert.ok(urls.some((u) => u.includes(':generateContent')));
+  t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify([{ error: { status: 'PERMISSION_DENIED', message: 'Requests to this API are blocked.' } }]), { status: 403 }));
+  await assert.rejects(generateScript({ category: 'science', topic: 'y', lang: 'en', length: 30 }), /Requests to this API are blocked/);
+});

@@ -10,43 +10,88 @@ export const models = () => ({
   image: process.env.GEMINI_IMAGE_MODEL || 'gemini-nano-banana-3',
 });
 
-export const hasKey = () => Boolean(process.env.GEMINI_API_KEY);
+export const hasKey = () => Boolean((process.env.GEMINI_API_KEY || '').trim());
 
 export class AiError extends Error {
-  constructor(message, status = 502, upstream = 0) {
+  constructor(message, status = 502, upstream = 0, detail = '') {
     super(message);
     this.status = status;
     this.upstream = upstream;
+    this.detail = detail;
   }
 }
 
-function upstreamError(status) {
-  if (status === 429) return new AiError('The AI service has hit its usage limit. Wait a minute and try again.', 429, status);
-  if (status === 401 || status === 403) return new AiError('The AI service refused this request. Check that the Gemini API key is valid and has billing enabled.', 502, status);
-  if (status === 404) return new AiError('The configured AI model is unavailable.', 502, status);
-  if (status === 400) return new AiError('The AI service could not process this request. Check the API key or try different wording.', 502, status);
-  return new AiError('The AI service is having trouble. Please try again.', 502, status);
+// Google reports errors either as one object or, on some endpoints, as an array.
+async function errorDetail(res) {
+  const raw = await res.text().catch(() => '');
+  try {
+    const data = JSON.parse(raw);
+    const err = (Array.isArray(data) ? data[0] : data)?.error;
+    return clean([err?.status, err?.message].filter(Boolean).join(': ') || raw, 300);
+  } catch {
+    return clean(raw, 300);
+  }
 }
 
-async function interact(body, timeoutMs = 90000) {
-  let res;
+function upstreamError(status, detail) {
+  const why = detail ? ` (${detail})` : '';
+  if (status === 429) return new AiError(`The AI service has hit its usage limit. Wait a minute and try again.${why}`, 429, status, detail);
+  if (status === 401 || status === 403) return new AiError(`The AI service refused this request. Check that the Gemini API key is valid and unrestricted.${why}`, 502, status, detail);
+  if (status === 404) return new AiError(`The configured AI model is unavailable.${why}`, 502, status, detail);
+  if (status === 400) return new AiError(`The AI service could not process this request.${why}`, 502, status, detail);
+  return new AiError(`The AI service is having trouble (HTTP ${status}). Please try again.${why}`, 502, status, detail);
+}
+
+const keyHeader = () => ({ 'content-type': 'application/json', 'x-goog-api-key': (process.env.GEMINI_API_KEY || '').trim() });
+
+async function send(url, body, timeoutMs) {
   try {
-    res = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY, 'Api-Revision': '2026-05-20' },
-      body: JSON.stringify({ store: false, ...body }),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
+    return await fetch(url, { method: 'POST', headers: keyHeader(), body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs) });
   } catch (e) {
     if (e?.name === 'TimeoutError') throw new AiError('The AI service took too long. Please try again.', 504);
     throw new AiError('Could not reach the AI service. Please try again.', 502);
   }
+}
+
+async function interact(body, timeoutMs = 90000) {
+  let res = await send(ENDPOINT, { store: false, ...body }, timeoutMs);
+  for (let attempt = 0; !res.ok && res.status >= 500 && attempt < 2; attempt++) {
+    await new Promise((r) => setTimeout(r, (process.env.NODE_ENV === 'test' ? 1 : 1500) * (attempt + 1)));
+    res = await send(ENDPOINT, { store: false, ...body }, timeoutMs);
+  }
   if (!res.ok) {
-    console.error(`Gemini request failed: ${body.model} HTTP ${res.status}`);
-    throw upstreamError(res.status);
+    const detail = await errorDetail(res);
+    console.error(`Gemini request failed: ${body.model} HTTP ${res.status} ${detail}`);
+    throw upstreamError(res.status, detail);
   }
   return res.json();
 }
+
+// Fallback that uses the long-standing generateContent API for text and JSON.
+async function generateContent(model, input, { system, schema, tools } = {}) {
+  const body = { contents: [{ role: 'user', parts: [{ text: input }] }] };
+  if (system) body.systemInstruction = { parts: [{ text: system }] };
+  if (tools) body.tools = tools;
+  if (schema) body.generationConfig = { responseMimeType: 'application/json', responseJsonSchema: schema };
+  const res = await send(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, body, 90000);
+  if (!res.ok) {
+    const detail = await errorDetail(res);
+    console.error(`Gemini generateContent failed: ${model} HTTP ${res.status} ${detail}`);
+    throw upstreamError(res.status, detail);
+  }
+  const r = await res.json();
+  const cand = r.candidates?.[0] || {};
+  const text = (cand.content?.parts || []).map((p) => p.text || '').join('');
+  const chunks = cand.groundingMetadata?.groundingChunks || [];
+  return {
+    steps: [
+      { type: 'model_output', content: [{ type: 'text', text, annotations: chunks.filter((c) => c.web?.uri).map((c) => ({ type: 'url_citation', url: c.web.uri, title: c.web.title })) }] },
+    ],
+    text,
+  };
+}
+
+const retryable = (e) => e instanceof AiError && e.upstream !== 401 && e.upstream !== 403 && e.status !== 429 && e.status !== 504;
 
 const blocks = (r) => (r?.steps || []).filter((s) => s.type === 'model_output').flatMap((s) => s.content || []);
 export const outputText = (r) => blocks(r).filter((b) => b.type === 'text').map((b) => b.text || '').join('');
@@ -73,11 +118,14 @@ async function research({ topic, url, lang }) {
   const tools = [{ type: 'google_search' }];
   if (url) tools.unshift({ type: 'url_context' });
   const subject = url ? `the page at ${url}${topic ? ` (focus: ${topic})` : ''}` : topic;
-  const r = await interact({
-    model: models().text,
-    input: `Research this subject for a short educational video: ${subject}\nList 6 specific, verifiable facts, one per line, in ${langName(lang)}. Prefer authoritative sources. No introduction.`,
-    tools,
-  });
+  const prompt = `Research this subject for a short educational video: ${subject}\nList 6 specific, verifiable facts, one per line, in ${langName(lang)}. Prefer authoritative sources. No introduction.`;
+  let r;
+  try {
+    r = await interact({ model: models().text, input: prompt, tools });
+  } catch (e) {
+    if (!retryable(e)) throw e;
+    r = await generateContent(models().text, prompt, { tools: [{ googleSearch: {} }, ...(url ? [{ urlContext: {} }] : [])] });
+  }
   if (url) {
     const results = (r.steps || []).filter((s) => s.type === 'url_context_result').flatMap((s) => [].concat(s.result || []));
     if (results.length && results.every((x) => /error|fail|unsafe|paywall/i.test(String(x.status || '')))) {
@@ -161,12 +209,19 @@ export async function generateScript({ category, topic, url, notes, angle, lang,
     .filter(Boolean)
     .join('\n\n');
 
-  const r = await interact({
-    model: models().text,
-    system_instruction: SYSTEM,
-    input: brief,
-    response_format: { type: 'text', mime_type: 'application/json', schema: SCHEMA },
-  });
+  let r;
+  try {
+    r = await interact({
+      model: models().text,
+      system_instruction: SYSTEM,
+      input: brief,
+      response_format: { type: 'text', mime_type: 'application/json', schema: SCHEMA },
+    });
+  } catch (e) {
+    if (!retryable(e)) throw e;
+    console.error(`Script generation via interactions failed (${e.detail || e.message}); trying generateContent.`);
+    r = await generateContent(models().text, brief, { system: SYSTEM, schema: SCHEMA });
+  }
   let data;
   try {
     data = JSON.parse(outputText(r).replace(/^```(?:json)?|```$/g, '').trim());
